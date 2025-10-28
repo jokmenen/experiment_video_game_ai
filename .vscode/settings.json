@@ -1,0 +1,32 @@
+{
+  // Python-specific settings
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.fixAll.ruff": "explicit",
+      "source.organizeImports.ruff": "explicit"
+    }
+  },
+  
+  "editor.rulers": [88],
+
+  // Ruff settings
+  "ruff.lineLength": 88,
+  "ruff.nativeServer": true,
+  
+  // Disable other Python formatters/linters to avoid conflicts
+  "python.languageServer": "None",
+  
+  // ty settings (VERIFIED from actual docs)
+  "ty.diagnosticMode": "openFilesOnly",  // or "workspace" to check all files
+  "ty.importStrategy": "fromEnvironment",  // or "useBundled"
+  
+  // Optional ty settings:
+  "ty.disableLanguageServices": false,  // set true if using another LSP for completions
+  "ty.inlayHints.variableTypes": true,  // show type hints inline
+  "ty.inlayHints.callArgumentNames": true,  // show argument names
+  "ty.experimental.autoImport": true,  // experimental auto-import support
+  "ty.trace.server": "off",  // or "messages" or "verbose" for debugging
+
+}
