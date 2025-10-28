@@ -1,16 +1,34 @@
+import ctypes
 import logging
 import time
+from datetime import datetime
 from pathlib import Path
 
-# import mss
-from PIL import ImageGrab
+import mss
 import win32con
 import win32gui
+from PIL import ImageGrab
+from PIL.Image import Image
 
 from utils.logger import setup_logger
 
+# --- WINDOWS DPI FIX ---
+try:
+    # SetProcessDpiAwareness(2) = PROCESS_PER_MONITOR_DPI_AWARE
+    # This is the preferred method for Windows 8.1 and later
+    ctypes.windll.shcore.SetProcessDpiAwareness(2)
+except (AttributeError, OSError):
+    try:
+        # SetProcessDPIAware() is for Windows Vista and 7
+        ctypes.windll.user32.SetProcessDPIAware()
+    except (AttributeError, OSError):
+        # Fallback if neither method works
+        print("Warning: Could not set DPI awareness.")
+# --- END OF DPI FIX ---
+
 WINDOW_NAME = "Slay the Spire"
 SCREENSHOT_FOLDER = Path("screenshots")
+ACTIVE_CHECKING_INTERVAL_SECONDS = 0.1
 
 log = setup_logger(
     level=logging.DEBUG,
@@ -25,9 +43,12 @@ def setup_screenshot_folder():
     SCREENSHOT_FOLDER.mkdir(parents=True, exist_ok=True)
 
 
-def get_window_bounds(window_hwnd):
-    rect = win32gui.GetWindowRect(window_hwnd)
+def get_window_rect(window_hwnd):
+    return win32gui.GetWindowRect(window_hwnd)
 
+
+def get_window_rect_mss(window_hwnd):
+    rect = win32gui.GetWindowRect(window_hwnd)
     return {
         "top": rect[1],
         "left": rect[0],
@@ -54,8 +75,6 @@ def is_window_active_and_foreground(hwnd):
         return False
 
     # Check if foreground
-    log.debug(f"Foreground window handle: {win32gui.GetForegroundWindow()}")
-    log.debug(f"{win32gui.GetForegroundWindow() == hwnd}")
     return win32gui.GetForegroundWindow() == hwnd
 
 
@@ -70,21 +89,27 @@ def main():
     log.info("Starting...")
     game_window = get_window(WINDOW_NAME)
     # log.info(f"Found window: {game_window.title}")
-    bounds = get_window_bounds(game_window)
+    bounds = get_window_rect(game_window)
+    bounds_mss = get_window_rect_mss(game_window)
     log.debug(f"Window bounds: {bounds}")
 
     # Check if window is active
     log.info("Waiting for window to become active...")
     while not is_window_active_and_foreground(game_window):
-        time.sleep(1)
+        time.sleep(ACTIVE_CHECKING_INTERVAL_SECONDS)
 
     log.info("Window is active. making screenshot...")
-    with mss.mss() as sct:
-        screenshot = sct.grab(bounds)
-        output_file = SCREENSHOT_FOLDER / "screenshot.png"
-        mss.tools.to_png(screenshot.rgb, screenshot.size, output=output_file)
-        log.info(f"Screenshot saved to {output_file}")
+    screenshot = ImageGrab.grab(bounds)
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    filename = SCREENSHOT_FOLDER / f"screenshot_{timestamp}.png"
+    screenshot.save(filename)
 
 
 if __name__ == "__main__":
     main()
+
+"""
+TODO:
+- setup once, run screenshot func whenever called
+- make it return PIL Image object
+"""
