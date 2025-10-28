@@ -1,14 +1,12 @@
 import ctypes
 import logging
 import time
-from datetime import datetime
 from pathlib import Path
 
 import mss
 import win32con
 import win32gui
 from PIL import ImageGrab
-from PIL.Image import Image
 
 from utils.logger import setup_logger
 
@@ -82,7 +80,7 @@ def setup():
     setup_screenshot_folder()
 
 
-def main():
+def get_screenshot():
     log.info("Setting up screenshotter...")
     setup()
 
@@ -100,14 +98,11 @@ def main():
 
     log.info("Window is active. making screenshot...")
     screenshot = ImageGrab.grab(bounds)
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    filename = SCREENSHOT_FOLDER / f"screenshot_{timestamp}.png"
-    screenshot.save(filename)
+    return screenshot
 
 
 if __name__ == "__main__":
-    main()
-
+    get_screenshot()
 """
 TODO:
 - setup once, run screenshot func whenever called

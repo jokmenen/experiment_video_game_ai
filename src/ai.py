@@ -1,11 +1,12 @@
 # Send screenshot to AI
 
+import time
+
 import PIL.Image
 from langchain_ollama import ChatOllama
 
+from screenshotter import get_screenshot
 from utils.image_utils import create_message_from_image
-
-img = PIL.Image.open("screenshots/screenshot_20251028_183646.png")
 
 model = ChatOllama(
     model="gemma3:4b",
@@ -14,17 +15,19 @@ model = ChatOllama(
     num_predict=256,
 )
 
-messages = [
-    {
-        "role": "system",
-        "content": "You are a helpful AI that analyzes screenshots. First tell me if you can see the picture",
-    },
-    create_message_from_image(
-        img, role="user", text_prompt="Tell me what you see in this screenshot."
-    ),
-]
-r = model.invoke(messages)
-print(r)
+while True:
+    messages = [
+        {
+            "role": "system",
+            "content": "You are playing this game. Tell the game what you want to do next based on the screenshot provided. There is no other user, you make the decisions.",
+        },
+        create_message_from_image(
+            get_screenshot(), role="user", text_prompt="What do you want to do next?."
+        ),
+    ]
+    r = model.invoke(messages)
+    print(r.content)
+    input("Press Enter to continue...")
 
 # print(
 #     str(
